@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Free Fire – Autentificare & Roată</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --fire-orange: #FF6B00;
+      --fire-red:    #E8200A;
+      --fire-yellow: #FFD700;
+      --bg-dark:     #0A0A0F;
+      --bg-card:     #12121A;
+      --bg-panel:    #1A1A28;
+      --border:      rgba(255,107,0,0.25);
+      --text-main:   #F0EDE8;
+      --text-dim:    #7A7A8C;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      bottom: -200px; left: 50%; transform: translateX(-50%);
+      width: 900px; height: 500px;
+      background: radial-gradient(ellipse, rgba(232,32,10,0.18) 0%, transparent 70%);
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ── PAGES ── */
+    .page { display: none; width: 100%; max-width: 460px; z-index: 1; }
+    .page.active { display: block; }
+
+    /* ── CARD ── */
+    .card {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 44px 40px 40px;
+      box-shadow: 0 0 60px rgba(232,32,10,0.12), 0 24px 60px rgba(0,0,0,0.6);
+    }
+    .badge {
+      position: absolute; top: -12px; right: 20px;
+      background: linear-gradient(135deg, #FF6B00, #E8200A);
+      color: #fff; font-size: 10px; font-weight: 700;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 20px;
+    }
+    .logo-wrap { text-align: center; margin-bottom: 32px; }
+    .flame-icon {
+      display: inline-block; font-size: 48px; line-height: 1;
+      filter: drop-shadow(0 0 16px #FF6B00);
+      animation: pulse 2.4s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%,100% { filter: drop-shadow(0 0 16px #FF6B00); }
+      50%      { filter: drop-shadow(0 0 30px #FFD700); }
+    }
+    .logo-title {
+      font-family: 'Rajdhani', sans-serif; font-size: 32px; font-weight: 700;
+      letter-spacing: 3px; text-transform: uppercase;
+      background: linear-gradient(135deg, #FFD700 0%, #FF6B00 50%, #E8200A 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      margin-top: 8px;
+    }
+    .logo-sub { font-size: 11px; letter-spacing: 4px; text-transform: uppercase; color: var(--text-dim); margin-top: 4px; }
+
+    .divider {
+      display: flex; align-items: center; gap: 12px;
+      margin: 28px 0 24px; color: var(--text-dim); font-size: 12px;
+      letter-spacing: 1px; text-transform: uppercase;
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1; height: 1px;
+      background: linear-gradient(to right, transparent, var(--border));
+    }
+    .divider::after { background: linear-gradient(to left, transparent, var(--border)); }
+
+    .btn {
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+      width: 100%; padding: 14px 20px; border-radius: 10px;
+      border: 1px solid transparent; font-size: 15px; font-weight: 600;
+      cursor: pointer; transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+      font-family: 'Inter', sans-serif;
+    }
+    .btn:hover  { transform: translateY(-2px); }
+    .btn:active { transform: translateY(0); }
+    .btn-google { background: #fff; color: #1a1a1a; border-color: rgba(255,255,255,0.15); margin-bottom: 12px; }
+    .btn-google:hover { background: #f5f5f5; box-shadow: 0 8px 24px rgba(255,255,255,0.08); }
+    .btn-facebook { background: #1877F2; color: #fff; border-color: rgba(24,119,242,0.4); }
+    .btn-facebook:hover { background: #1464d0; box-shadow: 0 8px 24px rgba(24,119,242,0.3); }
+    .btn-fire {
+      background: linear-gradient(135deg, #FF6B00, #E8200A); color: #fff;
+      border-color: rgba(255,107,0,0.4); margin-top: 20px;
+    }
+    .btn-fire:hover { box-shadow: 0 8px 28px rgba(232,32,10,0.45); }
+    .icon { width: 20px; height: 20px; flex-shrink: 0; }
+
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--text-dim); margin-bottom: 6px; }
+    input {
+      width: 100%; padding: 12px 14px; background: var(--bg-panel);
+      border: 1px solid var(--border); border-radius: 8px;
+      color: var(--text-main); font-size: 14px; font-family: 'Inter', sans-serif;
+      outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus { border-color: var(--fire-orange); box-shadow: 0 0 0 3px rgba(255,107,0,0.12); }
+    input::placeholder { color: var(--text-dim); }
+
+    .tabs { display: flex; background: var(--bg-panel); border-radius: 10px; padding: 4px; margin-bottom: 24px; border: 1px solid var(--border); }
+    .tab { flex: 1; padding: 9px; text-align: center; font-size: 13px; font-weight: 600; cursor: pointer; border-radius: 7px; color: var(--text-dim); transition: all 0.2s; letter-spacing: 0.5px; }
+    .tab.active { background: linear-gradient(135deg, #FF6B00, #E8200A); color: #fff; box-shadow: 0 4px 12px rgba(232,32,10,0.3); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .footer-note { text-align: center; font-size: 12px; color: var(--text-dim); margin-top: 28px; line-height: 1.6; }
+    .footer-note a { color: var(--fire-orange); text-decoration: none; }
+
+    /* ══════════════════════════════════════
+       WHEEL PAGE
+    ══════════════════════════════════════ */
+    #page-wheel .card { text-align: center; padding: 36px 32px 32px; }
+    .wheel-title {
+      font-family: 'Rajdhani', sans-serif; font-size: 26px; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase;
+      background: linear-gradient(135deg, #FFD700, #FF6B00);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      margin-bottom: 4px;
+    }
+    .wheel-sub { font-size: 12px; color: var(--text-dim); letter-spacing: 1px; margin-bottom: 24px; }
+
+    /* Wheel container */
+    .wheel-wrap {
+      position: relative;
+      width: 280px; height: 280px;
+      margin: 0 auto 24px;
+    }
+    /* Pointer */
+    .wheel-wrap::after {
+      content: '▼';
+      position: absolute;
+      top: -22px; left: 50%; transform: translateX(-50%);
+      font-size: 28px; color: #FFD700;
+      filter: drop-shadow(0 0 8px #FF6B00);
+      z-index: 10;
+    }
+    canvas#wheelCanvas {
+      border-radius: 50%;
+      box-shadow: 0 0 40px rgba(255,107,0,0.35), 0 0 0 4px rgba(255,107,0,0.2);
+      transition: transform 0s;
+    }
+
+    .spin-info {
+      font-size: 13px; color: var(--text-dim); margin-bottom: 16px; min-height: 20px;
+    }
+    .spin-info span { color: var(--fire-orange); font-weight: 600; }
+
+    .btn-spin {
+      background: linear-gradient(135deg, #FF6B00, #E8200A);
+      color: #fff; border: none; border-radius: 12px;
+      padding: 16px 40px; font-size: 17px; font-weight: 700;
+      letter-spacing: 1px; font-family: 'Rajdhani', sans-serif;
+      cursor: pointer; transition: transform 0.15s, box-shadow 0.15s;
+      text-transform: uppercase;
+    }
+    .btn-spin:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(232,32,10,0.5); }
+    .btn-spin:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    .used-badge {
+      display: none;
+      background: rgba(255,107,0,0.1); border: 1px solid rgba(255,107,0,0.3);
+      border-radius: 8px; padding: 10px 16px; margin-top: 14px;
+      font-size: 13px; color: var(--text-dim);
+    }
+    .used-badge.show { display: block; }
+
+    /* Result overlay */
+    .result-overlay {
+      display: none;
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(0,0,0,0.75);
+      align-items: center; justify-content: center;
+      animation: fadeIn 0.3s;
+    }
+    .result-overlay.show { display: flex; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .result-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 44px 48px;
+      text-align: center;
+      box-shadow: 0 0 80px rgba(232,32,10,0.2);
+      animation: popIn 0.4s cubic-bezier(.17,.67,.35,1.3);
+    }
+    @keyframes popIn { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .result-icon { font-size: 64px; margin-bottom: 12px; }
+    .result-title {
+      font-family: 'Rajdhani', sans-serif; font-size: 28px; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase;
+      background: linear-gradient(135deg, #FFD700, #FF6B00);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      margin-bottom: 8px;
+    }
+    .result-desc { font-size: 15px; color: var(--text-dim); margin-bottom: 28px; line-height: 1.6; }
+    .btn-close {
+      background: linear-gradient(135deg, #FF6B00, #E8200A);
+      color: #fff; border: none; border-radius: 10px;
+      padding: 12px 32px; font-size: 15px; font-weight: 600;
+      cursor: pointer; transition: box-shadow 0.2s;
+      font-family: 'Inter', sans-serif;
+    }
+    .btn-close:hover { box-shadow: 0 8px 24px rgba(232,32,10,0.45); }
+
+    /* Ember canvas */
+    #embers { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+
+    @media (max-width: 460px) {
+      .card { padding: 32px 20px 28px; border-radius: 0; border: none; }
+      .page { max-width: 100%; }
+      body { align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="embers"></canvas>
+
+<!-- ══════════════ LOGIN PAGE ══════════════ -->
+<div class="page active" id="page-login">
+  <div class="card">
+    <span class="badge">🔥 Season 14</span>
+    <div class="logo-wrap">
+      <div class="flame-icon">🔥</div>
+      <div class="logo-title">Free Fire</div>
+      <div class="logo-sub">Survival Arena</div>
+    </div>
+
+    <button class="btn btn-google" onclick="doLogin('Google')">
+        <svg class="icon" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        Continuă cu Google
+      </button>
+      <button class="btn btn-facebook" onclick="doLogin('Facebook')" style="margin-bottom:0">
+        <svg class="icon" fill="#fff" viewBox="0 0 24 24"><path d="M24 12.073C24 5.404 18.627 0 12 0S0 5.404 0 12.073C0 18.1 4.388 23.095 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.97h-1.513c-1.491 0-1.956.931-1.956 1.886v2.268h3.328l-.532 3.49h-2.796V24C19.612 23.095 24 18.1 24 12.073z"/></svg>
+        Continuă cu Facebook
+      </button>
+      <div class="divider">sau cu email</div>
+      <div class="form-group"><label>Email</label><input type="email" placeholder="jucator@freefire.com"/></div>
+      <div class="form-group"><label>Parolă</label><input type="password" placeholder="••••••••"/></div>
+      <button class="btn btn-fire" onclick="doLogin('Email')">Intră în Arenă 🔥</button>
+
+    <p class="footer-note">Prin autentificare accepți <a href="#">Termenii</a> și <a href="#">Politica de Confidențialitate</a>.<br/>Contul tău este protejat 🔐</p>
+  </div>
+</div>
+
+<!-- ══════════════ WHEEL PAGE ══════════════ -->
+<div class="page" id="page-wheel">
+  <div class="card">
+    <span class="badge">🎁 Recompensă Zilnică</span>
+    <div class="logo-wrap" style="margin-bottom:16px">
+      <div class="flame-icon" style="font-size:32px">🎡</div>
+      <div class="wheel-title">Roata Norocului</div>
+      <div class="wheel-sub">O singură rotire pe cont • Șanse reale</div>
+    </div>
+
+    <div class="wheel-wrap">
+      <canvas id="wheelCanvas" width="280" height="280"></canvas>
+    </div>
+
+    <div class="spin-info" id="spinInfo">Apasă butonul și încearcă norocul!</div>
+
+    <button class="btn-spin" id="btnSpin" onclick="spinWheel()">🔥 ROTEȘTE ROATA</button>
+
+    <div class="used-badge" id="usedBadge">
+      ✅ Ai folosit deja rotirea acestei sesiuni.
+    </div>
+
+    <p class="footer-note" style="margin-top:20px">
+      Probabilități: Nimic <span style="color:var(--fire-orange)">70%</span> · 100 💎 <span style="color:var(--fire-orange)">20%</span> · Voucher 10% <span style="color:var(--fire-orange)">10%</span>
+    </p>
+  </div>
+</div>
+
+<!-- ══════════════ RESULT OVERLAY ══════════════ -->
+<div class="result-overlay" id="resultOverlay">
+  <div class="result-box">
+    <div class="result-icon" id="resIcon"></div>
+    <div class="result-title" id="resTitle"></div>
+    <div class="result-desc" id="resDesc"></div>
+    <button class="btn-close" onclick="closeResult()">OK, Mulțumesc!</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" style="position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(80px);background:linear-gradient(135deg,#FF6B00,#E8200A);color:#fff;padding:12px 24px;border-radius:40px;font-weight:600;font-size:14px;letter-spacing:0.5px;box-shadow:0 8px 32px rgba(232,32,10,0.4);transition:transform 0.4s cubic-bezier(.17,.67,.35,1.2);z-index:999;pointer-events:none;white-space:nowrap;"></div>
+
+<script>
+/* ════════════════════════════════════════
+   LOGIN → go to wheel
+════════════════════════════════════════ */
+function doLogin(provider) {
+  showToast('🔥 Conectare cu ' + provider + '...');
+  setTimeout(() => {
+    document.getElementById('page-login').classList.remove('active');
+    document.getElementById('page-wheel').classList.add('active');
+    initWheel();
+    checkSpinUsed();
+  }, 900);
+}
+
+/* ════════════════════════════════════════
+   WHEEL SETUP
+════════════════════════════════════════ */
+// Segments: label, color, probability weight, prize key
+const SEGMENTS = [
+  { label: 'Nimic',      color: '#2A1F1F', textColor: '#888',    weight: 70, prize: 'nothing' },
+  { label: '100 💎',     color: '#1A2A3A', textColor: '#7EC8E3', weight: 20, prize: 'diamonds' },
+  { label: 'Voucher\n10%', color: '#2A1A0A', textColor: '#FFD700', weight: 10, prize: 'voucher' },
+  { label: 'Nimic',      color: '#2A1F1F', textColor: '#888',    weight: 0,  prize: 'nothing' },  // duplicate slot visual
+];
+
+// Build visual wheel with equal visual slices (but probability is controlled separately)
+const VISUAL_SLICES = [
+  { label: 'Nimic',      color: '#2A1F1F', textColor: '#999' },
+  { label: '100 💎',     color: '#153450', textColor: '#7EC8E3' },
+  { label: 'Nimic',      color: '#251515', textColor: '#999' },
+  { label: 'Voucher\n10%', color: '#2A1800', textColor: '#FFD700' },
+  { label: 'Nimic',      color: '#2A1F1F', textColor: '#999' },
+  { label: 'Nimic',      color: '#1E1E2A', textColor: '#999' },
+];
+
+const NUM_SLICES = VISUAL_SLICES.length;
+const SLICE_ANGLE = (2 * Math.PI) / NUM_SLICES;
+
+let currentAngle = 0;
+let spinning = false;
+let hasSpun = false; // session flag
+
+function initWheel() {
+  drawWheel(currentAngle);
+}
+
+function drawWheel(rotation) {
+  const canvas = document.getElementById('wheelCanvas');
+  const ctx = canvas.getContext('2d');
+  const cx = canvas.width / 2;
+  const cy = canvas.height / 2;
+  const r = cx - 4;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Outer ring
+  ctx.beginPath();
+  ctx.arc(cx, cy, r + 3, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(255,107,0,0.5)';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  VISUAL_SLICES.forEach((seg, i) => {
+    const startAngle = rotation + i * SLICE_ANGLE;
+    const endAngle   = startAngle + SLICE_ANGLE;
+
+    // Slice
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, startAngle, endAngle);
+    ctx.closePath();
+    ctx.fillStyle = seg.color;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,107,0,0.3)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Text
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(startAngle + SLICE_ANGLE / 2);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = seg.textColor;
+    ctx.font = 'bold 13px Inter, sans-serif';
+    const lines = seg.label.split('\n');
+    if (lines.length === 1) {
+      ctx.fillText(seg.label, r - 12, 5);
+    } else {
+      ctx.fillText(lines[0], r - 12, -4);
+      ctx.fillText(lines[1], r - 12, 12);
+    }
+    ctx.restore();
+  });
+
+  // Center circle
+  const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, 28);
+  grad.addColorStop(0, '#FF6B00');
+  grad.addColorStop(1, '#E8200A');
+  ctx.beginPath();
+  ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.strokeStyle = '#FFD700';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 14px Rajdhani, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('FF', cx, cy);
+}
+
+/* ════════════════════════════════════════
+   PRIZE LOGIC (weighted random)
+════════════════════════════════════════ */
+// Prize map: which visual slice index corresponds to which prize
+// Slice 0,2,4,5 = nothing | Slice 1 = diamonds | Slice 3 = voucher
+const PRIZE_SLICES = {
+  nothing:  [0, 2, 4, 5],
+  diamonds: [1],
+  voucher:  [3],
+};
+
+function pickPrize() {
+  const rand = Math.random() * 100;
+  if (rand < 10)  return 'voucher';   // 10%
+  if (rand < 30)  return 'diamonds';  // 20%
+  return 'nothing';                   // 70%
+}
+
+function getTargetSlice(prize) {
+  const arr = PRIZE_SLICES[prize];
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+/* ════════════════════════════════════════
+   SPIN
+════════════════════════════════════════ */
+function checkSpinUsed() {
+  if (hasSpun) {
+    document.getElementById('btnSpin').disabled = true;
+    document.getElementById('usedBadge').classList.add('show');
+    document.getElementById('spinInfo').innerHTML = 'Ai folosit rotirea. Revino mâine! 🔥';
+  }
+}
+
+function spinWheel() {
+  if (spinning || hasSpun) return;
+  spinning = true;
+  document.getElementById('btnSpin').disabled = true;
+  document.getElementById('spinInfo').innerHTML = 'Se rotește... 🌀';
+
+  const prize = pickPrize();
+  const targetSliceIndex = getTargetSlice(prize);
+
+  // We want the pointer (top = -π/2) to land in the middle of targetSliceIndex
+  // Slice i center angle (from rotation=0): i * SLICE_ANGLE + SLICE_ANGLE/2
+  // We want: rotation + i*SLICE_ANGLE + SLICE_ANGLE/2 = -π/2 + 2πk
+  // So final rotation = -π/2 - i*SLICE_ANGLE - SLICE_ANGLE/2
+  const targetAngle = -Math.PI / 2 - (targetSliceIndex * SLICE_ANGLE + SLICE_ANGLE / 2);
+  const extraSpins  = (5 + Math.floor(Math.random() * 4)) * Math.PI * 2; // 5-8 full rotations
+  const finalAngle  = targetAngle - extraSpins;
+
+  const duration = 4500;
+  const startAngle = currentAngle;
+  const startTime  = performance.now();
+
+  function easeOut(t) {
+    return 1 - Math.pow(1 - t, 4);
+  }
+
+  function frame(now) {
+    const elapsed = now - startTime;
+    const t = Math.min(elapsed / duration, 1);
+    const angle = startAngle + (finalAngle - startAngle) * easeOut(t);
+    currentAngle = angle;
+    drawWheel(angle);
+
+    if (t < 1) {
+      requestAnimationFrame(frame);
+    } else {
+      spinning = false;
+      hasSpun  = true;
+      checkSpinUsed();
+      showResult(prize);
+    }
+  }
+
+  requestAnimationFrame(frame);
+}
+
+/* ════════════════════════════════════════
+   RESULT
+════════════════════════════════════════ */
+const RESU
